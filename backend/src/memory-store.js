@@ -52,6 +52,10 @@ export class MemoryStore {
     }
   }
 
+  async checkNow() {
+    for (const site of this.sites) site.nextCheck = 0;
+  }
+
   async incidents() {
     return this.log.slice(0, 20).map(({ siteId, ...incident }) => incident);
   }

@@ -46,7 +46,43 @@ function card(site) {
     remove);
 }
 
+// Response time to distance: the rings are 100 ms, 500 ms and 2 s.
+function distance({ ok, ms }) {
+  if (!ok) return 100;
+  const stops = [[0, 10], [100, 33], [500, 67], [2000, 97]];
+  for (let i = 1; i < stops.length; i++) {
+    const [[ms0, r0], [ms1, r1]] = [stops[i - 1], stops[i]];
+    if (ms <= ms1) return r0 + (r1 - r0) * (ms - ms0) / (ms1 - ms0);
+  }
+  return 97;
+}
+
+function svg(tag, attributes, text = '') {
+  const node = document.createElementNS('http://www.w3.org/2000/svg', tag);
+  for (const [name, value] of Object.entries(attributes)) node.setAttribute(name, value);
+  node.textContent = text;
+  return node;
+}
+
+function renderRadar(sites) {
+  $('blips').replaceChildren(...sites.filter((s) => s.ok !== null).map((site) => {
+    const angle = site.id * 2.39996; // golden angle spreads the sites evenly
+    const x = Math.cos(angle) * distance(site);
+    const y = Math.sin(angle) * distance(site);
+    const blip = svg('g', { class: site.ok ? 'up' : 'down' });
+    blip.append(
+      svg('circle', { cx: x, cy: y, r: 3.5 }),
+      svg('text', { x: x + (x > 40 ? -6 : 6), y: y + 2, 'text-anchor': x > 40 ? 'end' : 'start' }, site.name.slice(0, 18)));
+    return blip;
+  }));
+  const down = sites.filter((s) => s.ok === false);
+  $('headline').textContent = !sites.length ? 'Радар ждёт первый сайт'
+    : down.length ? `Не отвечает: ${down.map((s) => s.name).join(', ')}`
+      : sites.some((s) => s.ok === null) ? 'Идёт первая проверка' : 'Все сайты работают';
+}
+
 function render(sites) {
+  renderRadar(sites);
   const down = sites.filter((s) => s.ok === false).length;
   $('summary').textContent = !sites.length ? 'Пока пусто'
     : down ? `Недоступно: ${down} из ${sites.length}` : `Сайтов под наблюдением: ${sites.length}`;
@@ -107,6 +143,8 @@ $('add').onsubmit = (event) => {
     form.reset();
   });
 };
+
+$('check').onclick = () => act(() => api('check', { method: 'POST' }));
 
 refresh();
 setInterval(refresh, 3000);

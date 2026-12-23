@@ -115,6 +115,10 @@ export class PgStore {
     });
   }
 
+  async checkNow() {
+    await this.pool.query('UPDATE sites SET next_check = now()');
+  }
+
   async incidents() {
     return (await this.pool.query(
       `SELECT i.id, s.name, i.error, i.started, i.finished

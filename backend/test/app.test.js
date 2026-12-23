@@ -105,3 +105,11 @@ test('exposes escaped Prometheus metrics', async () => {
   assert.ok(text.includes('radar_site_up{site="a \\"b\\"",url="https://a.test/"} 0'));
   assert.ok(text.includes('} 1.5\n'));
 });
+
+test('checks everything again on request', async () => {
+  await store.add({ name: 'a', url: 'https://a.test/' });
+  const fake = async () => ({ ok: true, code: 200, ms: 1, error: null });
+  await runDueChecks(store, fake, 30);
+  assert.equal((await fetch(`${base}/api/check`, { method: 'POST' })).status, 200);
+  assert.equal(await runDueChecks(store, fake, 30), 1);
+});
