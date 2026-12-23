@@ -1,0 +1,33 @@
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: radar
+spec:
+  selector:
+    matchLabels: { app: backend }
+  endpoints:
+    - port: http
+      path: /metrics
+      interval: 15s
+---
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: radar
+spec:
+  groups:
+    - name: radar
+      rules:
+        # Replicas report the same database state, hence min by (site).
+        - alert: SiteDown
+          expr: min by (site) (radar_site_up) == 0
+          for: 1m
+          labels: { severity: critical }
+          annotations:
+            summary: "{{ $labels.site }} недоступен"
+        - alert: RadarBackendDown
+          expr: absent(up{job="backend", namespace="radar"} == 1)
+          for: 1m
+          labels: { severity: critical }
+          annotations:
+            summary: Backend радара не отвечает

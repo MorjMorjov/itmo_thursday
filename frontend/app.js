@@ -56,11 +56,31 @@ function render(sites) {
     : [el('li', { className: 'empty', textContent: 'Добавьте первый сайт, и радар начнёт проверять его каждые 30 секунд.' })]);
 }
 
+const time = (iso) => new Date(iso).toLocaleString('ru', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+
+function duration({ started, finished }) {
+  const seconds = Math.max(0, Math.round((new Date(finished ?? Date.now()) - new Date(started)) / 1000));
+  if (seconds < 60) return `${seconds} с`;
+  if (seconds < 3600) return `${Math.floor(seconds / 60)} мин`;
+  return `${Math.floor(seconds / 3600)} ч ${Math.floor(seconds % 3600 / 60)} мин`;
+}
+
+function renderIncidents(incidents) {
+  $('incidents').replaceChildren(...incidents.length
+    ? incidents.map((i) => el('li', { className: i.finished ? '' : 'open' },
+      el('time', { textContent: time(i.started) }),
+      el('strong', { textContent: i.name }),
+      el('span', { textContent: i.error }),
+      el('span', { textContent: i.finished ? `Длился ${duration(i)}` : `Идёт ${duration(i)}` })))
+    : [el('li', { className: 'empty', textContent: 'Сбоев не было.' })]);
+}
+
 async function refresh() {
   // Keep keyboard focus: do not redraw a list the user is working in.
   if ($('sites').contains(document.activeElement)) return;
   try {
     render(await api('sites'));
+    renderIncidents(await api('incidents'));
     $('version').textContent = `v${(await api('version')).version}`;
   } catch {
     $('summary').textContent = 'Нет связи с сервером';

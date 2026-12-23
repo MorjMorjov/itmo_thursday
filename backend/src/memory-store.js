@@ -2,6 +2,7 @@
 export class MemoryStore {
   sites = [];
   nextId = 1;
+  log = [];
 
   async init() {}
   async ping() {}
@@ -28,6 +29,7 @@ export class MemoryStore {
   async remove(id) {
     const before = this.sites.length;
     this.sites = this.sites.filter((s) => s.id !== id);
+    this.log = this.log.filter((i) => i.siteId !== id);
     return this.sites.length < before;
   }
 
@@ -43,5 +45,14 @@ export class MemoryStore {
     if (!site) return;
     Object.assign(site, { ok, code, ms, error, checkedAt: new Date().toISOString() });
     site.checks.push({ ok, ms });
+    const open = this.log.find((i) => i.siteId === id && !i.finished);
+    if (ok && open) open.finished = new Date().toISOString();
+    if (!ok && !open) {
+      this.log.unshift({ id: this.nextId++, siteId: id, name: site.name, error, started: new Date().toISOString(), finished: null });
+    }
+  }
+
+  async incidents() {
+    return this.log.slice(0, 20).map(({ siteId, ...incident }) => incident);
   }
 }
