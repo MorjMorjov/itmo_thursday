@@ -1,0 +1,62 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: backend
+  labels: { app: backend }
+spec:
+  selector: { app: backend }
+  ports:
+    - { name: http, port: 3000 }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: backend
+spec:
+  replicas: 2
+  strategy:
+    rollingUpdate: { maxSurge: 1, maxUnavailable: 0 }
+  selector:
+    matchLabels: { app: backend }
+  template:
+    metadata:
+      labels: { app: backend }
+    spec:
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector:
+            matchLabels: { app: backend }
+          matchLabelKeys: [pod-template-hash]
+      containers:
+        - name: backend
+          image: radar-backend
+          ports:
+            - containerPort: 3000
+          env:
+            - { name: PGHOST, value: postgres }
+            - { name: PGUSER, value: radar }
+            - { name: PGDATABASE, value: radar }
+            - name: PGPASSWORD
+              valueFrom:
+                secretKeyRef: { name: radar-db, key: password }
+          # The server starts listening only after the database is ready.
+          startupProbe:
+            httpGet: { path: /api/live, port: 3000 }
+            periodSeconds: 3
+            failureThreshold: 40
+          readinessProbe:
+            httpGet: { path: /api/health, port: 3000 }
+            periodSeconds: 5
+            timeoutSeconds: 4
+          livenessProbe:
+            httpGet: { path: /api/live, port: 3000 }
+          resources:
+            requests: { cpu: 50m, memory: 64Mi }
+            limits: { memory: 192Mi }
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 1000
+            allowPrivilegeEscalation: false
+            capabilities: { drop: [ALL] }

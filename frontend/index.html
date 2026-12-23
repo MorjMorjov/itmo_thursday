@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Радар</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>Радар</h1>
+    <p id="summary" role="status">Загрузка…</p>
+    <span id="version" title="Версия приложения"></span>
+  </header>
+  <main>
+    <form id="add">
+      <label>Адрес сайта <input name="url" required maxlength="500" placeholder="example.com" autocomplete="off"></label>
+      <label>Название <input name="name" maxlength="60" placeholder="необязательно" autocomplete="off"></label>
+      <button>Добавить</button>
+      <p id="error" role="alert"></p>
+    </form>
+    <ul id="sites"></ul>
+  </main>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

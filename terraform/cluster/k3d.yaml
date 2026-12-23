@@ -1,0 +1,21 @@
+apiVersion: k3d.io/v1alpha5
+kind: Simple
+metadata:
+  name: radar
+servers: 1 # control node
+agents: 1 # worker node
+image: rancher/k3s:v1.37.4-k3s1
+ports:
+  - { port: "8080:80", nodeFilters: [loadbalancer] } # application
+  - { port: "3000:30300", nodeFilters: [loadbalancer] } # Grafana
+  - { port: "8081:30081", nodeFilters: [loadbalancer] } # Argo CD
+env:
+  # node-exporter needs a shared root mount to read disk usage
+  - { envVar: K3D_FIX_MOUNTS=1, nodeFilters: ["server:*", "agent:*"] }
+options:
+  k3d:
+    wait: true
+    timeout: 180s
+  kubeconfig:
+    updateDefaultKubeconfig: true
+    switchCurrentContext: true

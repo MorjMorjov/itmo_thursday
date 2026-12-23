@@ -1,0 +1,15 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: radar
+resources:
+  - postgres.yaml
+  - backend.yaml
+  - frontend.yaml
+# Rewritten by the release pipeline, do not edit by hand.
+images:
+  - name: radar-backend
+    newName: ghcr.io/owner/radar-backend
+    newTag: 0.0.0
+  - name: radar-frontend
+    newName: ghcr.io/owner/radar-frontend
+    newTag: 0.0.0

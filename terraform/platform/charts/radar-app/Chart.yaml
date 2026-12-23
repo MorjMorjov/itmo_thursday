@@ -1,0 +1,4 @@
+apiVersion: v2
+name: radar-app
+description: Argo CD application that deploys radar from Git
+version: 1.0.0
