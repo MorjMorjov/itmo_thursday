@@ -71,7 +71,9 @@ resource "helm_release" "monitoring" {
 
     prometheus = {
       prometheusSpec = {
-        retention = "3d"
+        retention          = "3d"
+        scrapeInterval     = "60s" # the whole cluster shares one small VM
+        evaluationInterval = "60s"
         # Also pick up monitors and rules shipped with the application.
         serviceMonitorSelectorNilUsesHelmValues = false
         ruleSelectorNilUsesHelmValues           = false
@@ -131,6 +133,7 @@ resource "helm_release" "argocd" {
   values = [yamlencode({
     dex           = { enabled = false }
     notifications = { enabled = false }
+    applicationSet = { replicas = 0 } # not used here
     configs = {
       cm     = { "timeout.reconciliation" = "60s" } # look for new commits every minute
       params = { "server.insecure" = true }         # plain HTTP inside the VM

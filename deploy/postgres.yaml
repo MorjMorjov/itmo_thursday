@@ -35,7 +35,8 @@ spec:
                 secretKeyRef: { name: radar-db, key: password }
           readinessProbe:
             exec: { command: [pg_isready, -U, radar, -d, radar, -h, 127.0.0.1] }
-            periodSeconds: 5
+            periodSeconds: 10
+            timeoutSeconds: 5
           resources:
             requests: { cpu: 50m, memory: 64Mi }
             limits: { memory: 256Mi }
