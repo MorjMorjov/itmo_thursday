@@ -9,7 +9,7 @@ resources:
 images:
 - name: radar-backend
   newName: ghcr.io/morjmorjov/radar-backend
-  newTag: 0.5.0
+  newTag: 0.7.0
 - name: radar-frontend
   newName: ghcr.io/morjmorjov/radar-frontend
-  newTag: 0.5.0
+  newTag: 0.7.0
