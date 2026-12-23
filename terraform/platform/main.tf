@@ -133,8 +133,8 @@ resource "helm_release" "argocd" {
   timeout          = 900
 
   values = [yamlencode({
-    dex           = { enabled = false }
-    notifications = { enabled = false }
+    dex            = { enabled = false }
+    notifications  = { enabled = false }
     applicationSet = { replicas = 0 } # not used here
     configs = {
       cm = {
@@ -142,7 +142,7 @@ resource "helm_release" "argocd" {
         "users.anonymous.enabled" = "true" # read-only, see policy.default
       }
       rbac   = { "policy.default" = "role:readonly" }
-      params = { "server.insecure" = true }         # plain HTTP inside the VM
+      params = { "server.insecure" = true } # plain HTTP inside the VM
     }
     server = {
       service = { type = "NodePort", nodePortHttp = 30081 }
