@@ -53,6 +53,7 @@ export function createApp({ store, version }) {
       if (!created) throw new HttpError(409, 'Этот сайт уже на радаре');
       return created;
     }],
+    ['POST', /^\/api\/check$/, async () => { await store.checkNow(); return { ok: true }; }],
     ['DELETE', /^\/api\/sites\/(\d{1,9})$/, async (_, id) => {
       if (!await store.remove(Number(id))) throw new HttpError(404, 'Сайт не найден');
       return { ok: true };
