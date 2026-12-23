@@ -83,3 +83,25 @@ test('keeps history and counts uptime', async () => {
   assert.equal(site.uptime, 75);
   assert.deepEqual(site.history.map((c) => c.ok), [true, true, false, true]);
 });
+
+test('opens one incident per outage and closes it on recovery', async () => {
+  const { id } = await store.add({ name: 'a', url: 'https://a.test/' });
+  const save = (ok) => store.saveResult(id, { ok, code: null, ms: 10, error: ok ? null : 'Нет ответа' });
+  await save(false);
+  await save(false);
+  let log = await (await fetch(`${base}/api/incidents`)).json();
+  assert.equal(log.length, 1);
+  assert.equal(log[0].finished, null);
+  await save(true);
+  log = await (await fetch(`${base}/api/incidents`)).json();
+  assert.ok(log[0].finished);
+});
+
+test('exposes escaped Prometheus metrics', async () => {
+  const { id } = await store.add({ name: 'a "b"', url: 'https://a.test/' });
+  await store.saveResult(id, { ok: false, code: 500, ms: 1500, error: 'x' });
+  const text = await (await fetch(`${base}/metrics`)).text();
+  assert.match(text, /radar_build_info\{version="test"\} 1/);
+  assert.ok(text.includes('radar_site_up{site="a \\"b\\"",url="https://a.test/"} 0'));
+  assert.ok(text.includes('} 1.5\n'));
+});

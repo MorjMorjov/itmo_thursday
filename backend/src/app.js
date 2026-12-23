@@ -1,4 +1,5 @@
 import http from 'node:http';
+import { renderMetrics } from './metrics.js';
 
 const MAX_SITES = 50;
 
@@ -42,6 +43,9 @@ export function createApp({ store, version }) {
     ['GET', /^\/api\/health$/, async () => { await store.ping(); return { ok: true }; }],
     ['GET', /^\/api\/version$/, () => ({ version })],
     ['GET', /^\/api\/sites$/, () => store.list()],
+    ['GET', /^\/api\/incidents$/, () => store.incidents()],
+    // Outside /api/, so the frontend proxy does not expose it.
+    ['GET', /^\/metrics$/, async () => renderMetrics(await store.list(), version)],
     ['POST', /^\/api\/sites$/, async (request) => {
       const site = parseSite(await readJson(request));
       if ((await store.list()).length >= MAX_SITES) throw new HttpError(409, `Можно следить максимум за ${MAX_SITES} сайтами`);

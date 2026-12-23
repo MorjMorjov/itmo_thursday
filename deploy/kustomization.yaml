@@ -5,6 +5,14 @@ resources:
   - postgres.yaml
   - backend.yaml
   - frontend.yaml
+  - monitoring.yaml
+# Grafana loads every ConfigMap that carries this label.
+configMapGenerator:
+  - name: radar-dashboard
+    files: [radar.json=dashboard.json]
+    options:
+      labels: { grafana_dashboard: "1" }
+      disableNameSuffixHash: true
 # Rewritten by the release pipeline, do not edit by hand.
 images:
   - name: radar-backend

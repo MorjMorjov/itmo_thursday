@@ -19,6 +19,14 @@ const SCHEMA = `
     ms      integer NOT NULL
   );
   CREATE INDEX IF NOT EXISTS checks_site_at ON checks (site_id, at DESC);
+  CREATE TABLE IF NOT EXISTS incidents (
+    id       integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    site_id  integer NOT NULL REFERENCES sites ON DELETE CASCADE,
+    error    text,
+    started  timestamptz NOT NULL DEFAULT now(),
+    finished timestamptz
+  );
+  CREATE UNIQUE INDEX IF NOT EXISTS incidents_open ON incidents (site_id) WHERE finished IS NULL;
 `;
 
 const COLUMNS = 'id, name, url, ok, code, ms, error, checked_at AS "checkedAt"';
@@ -97,6 +105,20 @@ export class PgStore {
       if (!updated.rowCount) return; // deleted while being checked
       await db.query('INSERT INTO checks (site_id, ok, ms) VALUES ($1, $2, $3)', [id, ok, ms]);
       await db.query("DELETE FROM checks WHERE site_id = $1 AND at < now() - interval '7 days'", [id]);
+      if (ok) {
+        await db.query('UPDATE incidents SET finished = now() WHERE site_id = $1 AND finished IS NULL', [id]);
+      } else {
+        await db.query(
+          `INSERT INTO incidents (site_id, error) VALUES ($1, $2)
+           ON CONFLICT (site_id) WHERE finished IS NULL DO NOTHING`, [id, error]);
+      }
     });
+  }
+
+  async incidents() {
+    return (await this.pool.query(
+      `SELECT i.id, s.name, i.error, i.started, i.finished
+       FROM incidents i JOIN sites s ON s.id = i.site_id
+       ORDER BY i.started DESC LIMIT 20`)).rows;
   }
 }
