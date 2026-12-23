@@ -10,6 +10,7 @@ resources:
 configMapGenerator:
 - files:
   - radar.json=dashboard.json
+  - machines.json
   name: radar-dashboard
   options:
     disableNameSuffixHash: true
