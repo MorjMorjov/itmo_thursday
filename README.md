@@ -79,8 +79,8 @@ terraform apply -var repo_url=https://github.com/MorjMorjov/itmo_thursday
 | Адрес | Что там |
 |---|---|
 | `http://<IP машины>:8080` | Приложение |
-| `http://<IP машины>:3000` | Grafana, логин `admin`, пароль: `terraform output -raw grafana_password` |
-| `http://<IP машины>:8081` | Argo CD, логин `admin`, пароль в секрете `argocd-initial-admin-secret` |
+| `http://<IP машины>:3000` | Grafana, просмотр без входа, для изменений логин `admin`, пароль: `terraform output -raw grafana_password` |
+| `http://<IP машины>:8081` | Argo CD, просмотр без входа, для изменений логин `admin`, пароль в секрете `argocd-initial-admin-secret` |
 
 Удалить всё: `terraform destroy` в `terraform/cluster`.
 

@@ -33,6 +33,10 @@ spec:
           image: radar-frontend
           ports:
             - containerPort: 8080
+          # Keep serving until the Ingress stops sending requests here.
+          lifecycle:
+            preStop:
+              sleep: { seconds: 5 }
           readinessProbe:
             httpGet: { path: /, port: 8080 }
             periodSeconds: 5

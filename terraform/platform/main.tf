@@ -84,6 +84,8 @@ resource "helm_release" "monitoring" {
     grafana = {
       adminPassword = random_password.grafana.result
       service       = { type = "NodePort", nodePort = 30300 }
+      # Dashboards are readable without a password, changes need the admin.
+      "grafana.ini" = { "auth.anonymous" = { enabled = true, org_role = "Viewer" } }
     }
 
     additionalPrometheusRulesMap = {
@@ -135,7 +137,11 @@ resource "helm_release" "argocd" {
     notifications = { enabled = false }
     applicationSet = { replicas = 0 } # not used here
     configs = {
-      cm     = { "timeout.reconciliation" = "60s" } # look for new commits every minute
+      cm = {
+        "timeout.reconciliation"  = "60s"  # look for new commits every minute
+        "users.anonymous.enabled" = "true" # read-only, see policy.default
+      }
+      rbac   = { "policy.default" = "role:readonly" }
       params = { "server.insecure" = true }         # plain HTTP inside the VM
     }
     server = {

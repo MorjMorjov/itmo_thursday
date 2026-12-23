@@ -41,6 +41,10 @@ spec:
             - name: PGPASSWORD
               valueFrom:
                 secretKeyRef: { name: radar-db, key: password }
+          # Keep serving until the Ingress stops sending requests here.
+          lifecycle:
+            preStop:
+              sleep: { seconds: 5 }
           # The server starts listening only after the database is ready.
           startupProbe:
             httpGet: { path: /api/live, port: 3000 }
