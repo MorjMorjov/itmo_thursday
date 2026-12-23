@@ -19,7 +19,7 @@ configMapGenerator:
 images:
 - name: radar-backend
   newName: ghcr.io/morjmorjov/radar-backend
-  newTag: 0.9.0
+  newTag: 1.0.0
 - name: radar-frontend
   newName: ghcr.io/morjmorjov/radar-frontend
-  newTag: 0.9.0
+  newTag: 1.0.0
