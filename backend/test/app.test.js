@@ -75,3 +75,11 @@ test('probe tells healthy, failing and hanging sites apart', async () => {
   site.closeAllConnections();
   site.close();
 });
+
+test('keeps history and counts uptime', async () => {
+  const { id } = await store.add({ name: 'a', url: 'https://a.test/' });
+  for (const ok of [true, true, false, true]) await store.saveResult(id, { ok, code: 200, ms: 10, error: null });
+  const [site] = await store.list();
+  assert.equal(site.uptime, 75);
+  assert.deepEqual(site.history.map((c) => c.ok), [true, true, false, true]);
+});
