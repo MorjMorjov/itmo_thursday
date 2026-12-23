@@ -21,6 +21,30 @@ resource "kubernetes_secret_v1" "db" {
   }
 }
 
+# --- Ingress controller ----------------------------------------------------
+
+resource "helm_release" "traefik" {
+  name             = "traefik"
+  namespace        = "traefik"
+  create_namespace = true
+  repository       = "https://traefik.github.io/charts"
+  chart            = "traefik"
+  version          = "43.3.1"
+  timeout          = 600
+
+  values = [yamlencode({
+    service = { type = "NodePort" }
+    ports = {
+      web       = { nodePort = 30080 }
+      websecure = { expose = { default = false } }
+    }
+    # Without a load balancer the Ingress would never get an address, and
+    # Argo CD would show the application as "Progressing" forever.
+    providers           = { kubernetesIngress = { publishedService = { enabled = false } } }
+    additionalArguments = ["--providers.kubernetesingress.ingressendpoint.ip=127.0.0.1"]
+  })]
+}
+
 # --- Monitoring: Prometheus, Grafana, Alertmanager ------------------------
 
 resource "random_password" "grafana" {
@@ -38,7 +62,8 @@ resource "helm_release" "monitoring" {
   timeout          = 900
 
   values = [yamlencode({
-    # K3s runs these inside one process, there are no separate targets.
+    # kubeadm binds these to localhost on the control node, so Prometheus
+    # cannot reach them and would raise false alerts.
     kubeEtcd              = { enabled = false }
     kubeScheduler         = { enabled = false }
     kubeControllerManager = { enabled = false }
@@ -125,6 +150,7 @@ resource "helm_release" "radar_app" {
   values    = [yamlencode({ repoUrl = var.repo_url })]
 
   depends_on = [
+    helm_release.traefik,
     helm_release.argocd,
     helm_release.monitoring,
     kubernetes_secret_v1.db,

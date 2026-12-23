@@ -14,5 +14,5 @@ variable "kubeconfig" {
 
 variable "context" {
   type    = string
-  default = "k3d-radar"
+  default = "kind-radar"
 }

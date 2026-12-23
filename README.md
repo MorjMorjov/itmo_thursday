@@ -7,7 +7,7 @@
 ```mermaid
 flowchart LR
   user([Браузер]) --> ingress[Traefik Ingress]
-  subgraph k8s [Кластер K3s: control + worker]
+  subgraph k8s [Кластер Kubernetes: control + worker]
     ingress --> front[Frontend<br/>Nginx, 2 пода]
     front -->|/api| back[Backend<br/>Node.js, 2 пода]
     back --> db[(PostgreSQL)]
@@ -29,8 +29,8 @@ flowchart LR
 | Frontend | HTML, CSS, JavaScript, Nginx | Интерфейс, проксирует `/api` в backend |
 | Backend | Node.js 24 | API и проверка сайтов |
 | База данных | PostgreSQL 17 | Сайты, история проверок, сбои |
-| Кластер | K3s через k3d | 1 control-нода и 1 worker-нода |
-| Инфраструктура | Terraform | Кластер, мониторинг, Argo CD, секреты |
+| Кластер | Kubernetes 1.37 через kind | 1 control-нода и 1 worker-нода |
+| Инфраструктура | Terraform | Кластер, Ingress, мониторинг, Argo CD, секреты |
 | CI/CD | GitHub Actions, Argo CD | Сборка образов и выкладка |
 | Мониторинг | Prometheus, Grafana, Alertmanager | Метрики и алерты |
 
@@ -56,7 +56,14 @@ flowchart LR
 
 ## Запуск
 
-Нужны Docker, [k3d](https://k3d.io) и [Terraform](https://developer.hashicorp.com/terraform/install) 1.9 или новее.
+Нужны Docker, [kind](https://kind.sigs.k8s.io) 0.33 и [Terraform](https://developer.hashicorp.com/terraform/install) 1.9 или новее.
+
+На Linux для kind нужны увеличенные лимиты inotify:
+
+```bash
+printf 'fs.inotify.max_user_watches=524288\nfs.inotify.max_user_instances=512\n' | sudo tee /etc/sysctl.d/99-kind.conf
+sudo sysctl --system
+```
 
 Сначала дождитесь первого успешного запуска пайплайна и сделайте пакеты `radar-backend` и `radar-frontend` публичными в настройках GitHub Packages.
 
@@ -91,6 +98,6 @@ npm run dev   # http://localhost:5173, данные хранятся в памя
 backend/     API и проверка сайтов
 frontend/    интерфейс
 deploy/      манифесты Kubernetes, за ними следит Argo CD
-terraform/   cluster: кластер; platform: мониторинг, Argo CD, секреты
+terraform/   cluster: кластер; platform: Ingress, мониторинг, Argo CD, секреты
 .github/     пайплайн
 ```
