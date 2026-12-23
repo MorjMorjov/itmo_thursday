@@ -33,7 +33,7 @@ resource "helm_release" "traefik" {
   timeout          = 600
 
   values = [yamlencode({
-    service = { type = "NodePort" }
+    service = { spec = { type = "NodePort" } }
     ports = {
       web       = { nodePort = 30080 }
       websecure = { expose = { default = false } }

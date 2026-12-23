@@ -73,7 +73,7 @@ terraform init && terraform apply
 
 cd ../platform
 terraform init
-terraform apply -var repo_url=https://github.com/OWNER/REPO
+terraform apply -var repo_url=https://github.com/MorjMorjov/itmo_thursday
 ```
 
 | Адрес | Что там |
