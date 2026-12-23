@@ -8,18 +8,18 @@ resources:
 - monitoring.yaml
 # Grafana loads every ConfigMap that carries this label.
 configMapGenerator:
-- name: radar-dashboard
-  files:
+- files:
   - radar.json=dashboard.json
+  name: radar-dashboard
   options:
+    disableNameSuffixHash: true
     labels:
       grafana_dashboard: "1"
-    disableNameSuffixHash: true
 # Rewritten by the release pipeline, do not edit by hand.
 images:
 - name: radar-backend
   newName: ghcr.io/morjmorjov/radar-backend
-  newTag: 0.7.0
+  newTag: 0.9.0
 - name: radar-frontend
   newName: ghcr.io/morjmorjov/radar-frontend
-  newTag: 0.7.0
+  newTag: 0.9.0
