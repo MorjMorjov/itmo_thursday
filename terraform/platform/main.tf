@@ -95,7 +95,7 @@ resource "helm_release" "monitoring" {
           rules = [
             {
               alert       = "MachineCpuHigh"
-              expr        = "100 * (1 - avg by (instance) (rate(node_cpu_seconds_total{mode=\"idle\"}[2m]))) > 85"
+              expr        = "100 * (1 - avg by (instance) (rate(node_cpu_seconds_total{mode=\"idle\"}[5m]))) > 85"
               for         = "2m"
               labels      = { severity = "warning" }
               annotations = { summary = "CPU {{ $labels.instance }}: {{ $value | printf \"%.0f\" }}%" }
