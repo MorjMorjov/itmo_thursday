@@ -26,7 +26,7 @@ form button { background: var(--accent); color: #2b2205; font-weight: 600; }
 #error:empty { display: none; }
 ul { list-style: none; margin: 0; padding: 0; }
 .site {
-  display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1.3fr) 80px auto;
+  display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1.2fr) 184px 64px 80px auto;
   align-items: center; gap: 16px; padding: 14px 0; border-top: 1px solid var(--line);
 }
 .who strong, .who a { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -39,4 +39,8 @@ ul { list-style: none; margin: 0; padding: 0; }
 .remove { padding: 6px 12px; background: none; border-color: var(--line); color: var(--dim); }
 .remove:hover { border-color: var(--down); color: var(--down); }
 .empty { padding: 40px 0; color: var(--dim); }
-@media (max-width: 640px) { .site { grid-template-columns: minmax(0, 1fr) auto; gap: 6px 12px; } }
+.chart { display: flex; align-items: flex-end; gap: 2px; height: 36px; }
+.chart i { width: 4px; background: var(--up); border-radius: 1px; }
+.chart .bad { background: var(--down); }
+.uptime { text-align: right; color: var(--accent); font-variant-numeric: tabular-nums; }
+@media (max-width: 860px) { .site { grid-template-columns: minmax(0, 1fr) auto; gap: 6px 12px; } }

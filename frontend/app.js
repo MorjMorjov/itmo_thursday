@@ -13,6 +13,21 @@ async function api(path, options) {
   return body;
 }
 
+/** Bar per check: height is response time, colour is the result. */
+function chart(history) {
+  const max = Math.max(200, ...history.map((c) => c.ms));
+  const box = el('div', { className: 'chart' }, ...history.map((c) => {
+    const bar = el('i', { className: c.ok ? '' : 'bad', title: c.ok ? `${c.ms} мс` : 'Недоступен' });
+    bar.style.height = c.ok ? `${Math.max(8, 100 * c.ms / max)}%` : '100%';
+    return bar;
+  }));
+  box.setAttribute('role', 'img');
+  box.setAttribute('aria-label', `Последние проверки: ${history.length}, сбоев: ${history.filter((c) => !c.ok).length}`);
+  return box;
+}
+
+const percent = (value) => (value === null ? '—' : `${(Math.floor(value * 10) / 10).toLocaleString('ru')}%`);
+
 const stateOf = (site) => (site.ok === null ? 'wait' : site.ok ? 'up' : 'down');
 
 function card(site) {
@@ -25,6 +40,8 @@ function card(site) {
       el('strong', { textContent: site.name }),
       el('a', { href: site.url, target: '_blank', rel: 'noreferrer', textContent: site.url })),
     el('div', { className: 'state', textContent: { wait: 'Проверяется', up: 'Работает', down: site.error }[state] }),
+    chart(site.history),
+    el('div', { className: 'uptime', textContent: percent(site.uptime), title: 'Доступность за 24 часа' }),
     el('div', { className: 'ms', textContent: site.ok ? `${site.ms} мс` : '—' }),
     remove);
 }

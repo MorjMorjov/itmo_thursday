@@ -7,17 +7,21 @@ export class MemoryStore {
   async ping() {}
 
   async list() {
-    return this.sites.map(({ nextCheck, ...site }) => ({ ...site }));
+    return this.sites.map(({ nextCheck, checks, ...site }) => ({
+      ...site,
+      history: checks.slice(-30),
+      uptime: checks.length ? 100 * checks.filter((c) => c.ok).length / checks.length : null,
+    }));
   }
 
   async add({ name, url }) {
     if (this.sites.some((s) => s.url === url)) return null;
     const site = {
       id: this.nextId++, name, url,
-      ok: null, code: null, ms: null, error: null, checkedAt: null, nextCheck: 0,
+      ok: null, code: null, ms: null, error: null, checkedAt: null, nextCheck: 0, checks: [],
     };
     this.sites.push(site);
-    const { nextCheck, ...result } = site;
+    const { nextCheck, checks, ...result } = site;
     return result;
   }
 
@@ -38,5 +42,6 @@ export class MemoryStore {
     const site = this.sites.find((s) => s.id === id);
     if (!site) return;
     Object.assign(site, { ok, code, ms, error, checkedAt: new Date().toISOString() });
+    site.checks.push({ ok, ms });
   }
 }
