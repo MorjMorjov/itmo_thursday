@@ -56,16 +56,26 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
       - name: Build and push images
+        shell: bash # enables pipefail
         run: |
           registry="ghcr.io/${GITHUB_REPOSITORY_OWNER,,}"
           echo "REGISTRY=$registry" >> "$GITHUB_ENV"
+          # Registries fail now and then: retry, and show the reason on the run page.
+          retry() {
+            for attempt in 1 2 3; do
+              "$@" 2>&1 | tee /tmp/output.log && return 0
+              sleep $((attempt * 5))
+            done
+            echo "::error::$(tail -n 5 /tmp/output.log | tr '\n' ' ')"
+            return 1
+          }
           for part in backend frontend; do
-            docker build "$part" \
+            retry docker build "$part" \
               --build-arg APP_VERSION="$VERSION" \
               --label "org.opencontainers.image.source=https://github.com/$GITHUB_REPOSITORY" \
               --label "org.opencontainers.image.version=$VERSION" \
               --tag "$registry/radar-$part:$VERSION"
-            docker push "$registry/radar-$part:$VERSION"
+            retry docker push "$registry/radar-$part:$VERSION"
           done
       # Argo CD watches deploy/ and rolls the new version out to the cluster.
       - name: Publish the version to the cluster repository state
